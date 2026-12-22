@@ -2,13 +2,12 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Api\UrlGeneratorInterface;
-use ApiPlatform\Doctrine\Common\Filter\DateFilterInterface;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
-use ApiPlatform\Metadata\ApiFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\QueryParameter;
+use ApiPlatform\Metadata\UrlGeneratorInterface;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Repository\MeasurementRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
@@ -17,13 +16,16 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\GeneratedValue;
 use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\UniqueConstraint;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[Entity(repositoryClass: MeasurementRepository::class), UniqueConstraint(columns: ["location", "measured_at"])]
 #[ApiResource(
     description: 'Temperature at given location and time',
     operations: [
-        new GetCollection(openapiContext: ["summary" => "", "description" => "Retrieves the collection of temperature measurements (in Celsius degrees) for given date range."]),
+        new GetCollection(
+            openapi: new Operation(summary: "", description: "Retrieves the collection of temperature measurements (in Celsius degrees) for given date range."),
+            parameters: ['measuredAt' => new QueryParameter(filter: new DateFilter())]
+        ),
     ],
     urlGenerationStrategy: UrlGeneratorInterface::ABS_URL,
     normalizationContext: ['groups' => ['read']],
@@ -31,7 +33,6 @@ use Symfony\Component\Serializer\Annotation\Groups;
     paginationItemsPerPage: 240,
     paginationPartial: true
 )]
-#[ApiFilter(DateFilter::class, properties: ['measuredAt' => DateFilterInterface::EXCLUDE_NULL])]
 class Measurement
 {
     const LOCATION_BA_ZP = 'BA.ZP';

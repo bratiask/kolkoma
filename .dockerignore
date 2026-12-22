@@ -1,0 +1,3 @@
+# The image only needs the files in docker/, the application is mounted (see compose.yaml)
+*
+!docker/

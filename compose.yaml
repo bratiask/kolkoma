@@ -1,0 +1,54 @@
+# Local environment, the site is at http://localhost:8090 and the mail it sends at http://localhost:8026.
+#   docker compose up -d --build
+#   docker compose exec app composer install
+#   docker compose exec app bin/console doctrine:migrations:migrate -n
+services:
+  app:
+    build:
+      context: .
+      args:
+        PHP: ${PHP:-8.6}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # These win over .env and .env.local
+      DATABASE_URL: mysql://kolkoma:kolkoma@db:3306/kolkoma?serverVersion=10.9.8-MariaDB&charset=utf8mb4
+      MAILER_DSN: smtp://mailpit:1025
+    ports:
+      - 127.0.0.1:${APP_PORT:-8090}:80
+    volumes:
+      - ./:/app
+
+  db:
+    # The MariaDB version from DATABASE_URL in .env
+    image: mariadb:10.9
+    environment:
+      TZ: Europe/Bratislava
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: kolkoma
+      MARIADB_USER: kolkoma
+      MARIADB_PASSWORD: kolkoma
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  # Catches all mail the app sends
+  mailpit:
+    image: axllent/mailpit:v1.33
+    ports:
+      - 127.0.0.1:${MAIL_PORT:-8026}:8025
+
+# The subnet is given by hand: Docker's own address pools on this machine are used up by other projects' networks.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${SUBNET:-10.223.19.0/24}
+
+volumes:
+  mariadb-data:

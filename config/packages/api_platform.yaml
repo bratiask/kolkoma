@@ -14,6 +14,9 @@ api_platform:
     # Enable ReDoc.
     enable_re_doc: false
 
+    # Enable Scalar.
+    enable_scalar: false
+
     # Enable the entrypoint.
     enable_entrypoint: true
 
@@ -31,6 +34,14 @@ api_platform:
             mime_types: [ 'application/json' ]
         html:
             mime_types: [ 'text/html' ]
+    # The documentation stays available as JSON too (/api/docs.json), API Platform 5 no longer offers it by default
+    docs_formats:
+        json:
+            mime_types: [ 'application/json' ]
+        jsonopenapi:
+            mime_types: [ 'application/vnd.openapi+json' ]
+        html:
+            mime_types: [ 'text/html' ]
     defaults:
-        url_generation_strategy: !php/const ApiPlatform\Api\UrlGeneratorInterface::ABS_URL
+        url_generation_strategy: !php/const ApiPlatform\Metadata\UrlGeneratorInterface::ABS_URL
 

@@ -112,6 +112,7 @@ class ImportDataCommand extends Command
 
             if ($value < -1 || $value > 40) {
                 yield null;
+                continue;
             }
 
             yield [
