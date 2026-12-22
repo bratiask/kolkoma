@@ -11,3 +11,5 @@ lexik_jwt_authentication:
             enabled: true
             prefix: Bearer
             name: Authorization
+    # There is no login route, keep it out of the API documentation
+    api_platform: false

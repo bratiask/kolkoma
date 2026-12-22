@@ -1,8 +1,3 @@
-@import '~bootstrap/scss/bootstrap';
-
-$lg-breakpoint: 700px;
-$md-breakpoint: 500px;
-
 @font-face {
     font-family: 'Roboto';
     font-weight: 300;
@@ -151,13 +146,16 @@ a.logo {
     height: 250px;
     --color: rgba(139, 214, 255, 0.73);
     --secondary-axes-color: #e8e8e8;
-    --labels-align: left;
+    --labels-align-block: flex-start;
     --primary-axis-color: #0f6493;
     margin-bottom: 60px;
     position: relative;
     padding-right: 15px;
 
     tbody {
+        /* The chart fills the height given above, not the aspect ratio charts.css sets */
+        aspect-ratio: auto;
+        height: calc(100% - 2rem);
         border-top: 1px solid rgba(139, 214, 255, 0.5);
         border-top: 1px solid rgba(0, 0, 0, 0.5);
     }
@@ -229,19 +227,19 @@ a.logo {
             transition-duration: 150ms;
 
             &.show-data-lg {
-                @media (min-width: $lg-breakpoint) {
+                @media (min-width: 700px) {
                     opacity: 1;
                 }
             }
 
             &.show-data-md {
-                @media (min-width: $md-breakpoint) and (max-width: $lg-breakpoint - 1px) {
+                @media (min-width: 500px) and (max-width: 699px) {
                     opacity: 1;
                 }
             }
 
             &.show-data-sm {
-                @media (max-width: $md-breakpoint - 1px) {
+                @media (max-width: 499px) {
                     opacity: 1;
                 }
             }
@@ -293,19 +291,19 @@ a.logo {
 
 .data-color {
     &.data-color-lg {
-        @media (min-width: $lg-breakpoint) {
+        @media (min-width: 700px) {
             --color: rgba(139, 214, 255, 1)
         }
     }
 
     &.data-color-md {
-        @media (min-width: $md-breakpoint) and (max-width: $lg-breakpoint - 1px) {
+        @media (min-width: 500px) and (max-width: 699px) {
             --color: rgba(139, 214, 255, 1)
         }
     }
 
     &.data-color-sm {
-        @media (max-width: $md-breakpoint - 1px) {
+        @media (max-width: 499px) {
             --color: rgba(139, 214, 255, 1)
         }
     }
