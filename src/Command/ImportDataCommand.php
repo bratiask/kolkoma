@@ -41,17 +41,18 @@ class ImportDataCommand extends Command
     ): int
     {
         $measurements = [];
+        $lastMeasuredAt = $this->measurementRepository->lastMeasuredAt(Measurement::LOCATION_BA_ZP);
 
         do {
             $count = 0;
-            $lastMeasuredAt = $this->measurementRepository->lastMeasuredAt(Measurement::LOCATION_BA_ZP);
             $records = $this->getRecords($lastMeasuredAt);
             $output->write(sprintf('Retrieving data from InfluxDB (starting at %s)... ', $lastMeasuredAt->format('Y-m-d H:i:s')));
 
             foreach ($records as $record) {
                 $count++;
+                $lastMeasuredAt = $record['time'];
 
-                if (null === $record) {
+                if (null === $record['value']) {
                     continue;
                 }
 
@@ -77,7 +78,7 @@ class ImportDataCommand extends Command
     }
 
     /**
-     * @return Generator<null | array{"time": DateTimeImmutable, "value": int}>
+     * @return Generator<array{"time": DateTimeImmutable, "value": ?int}> Value is null when out of range.
      */
     private function getRecords(DateTimeImmutable $lastMeasuredAt): Generator
     {
@@ -107,17 +108,12 @@ class ImportDataCommand extends Command
         $twoSeconds = new DateInterval('PT2S');
 
         foreach ((new CsvEncoder)->decode(trim($response->getContent(false)), 'csv') as $record) {
-
             $value = (float)substr($record['_value'], 0, 5);
-
-            if ($value < -1 || $value > 40) {
-                yield null;
-                continue;
-            }
+            $isValid = $value >= -1 && $value <= 40;
 
             yield [
                 "time" => (new DateTimeImmutable($record['_time']))->add($twoSeconds)->setTimezone($this->bratislavaTimezone),
-                "value" => (int)round($value * 1000),
+                "value" => $isValid ? (int)round($value * 1000) : null,
             ];
         }
     }
